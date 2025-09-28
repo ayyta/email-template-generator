@@ -246,6 +246,29 @@ export default function PromptReplacer() {
         value={template}
         onChange={(e) => setTemplate(e.target.value)}
         className="w-full p-2 border rounded"
+        onKeyDown={async (e) => {
+          if (e.ctrlKey && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            const textarea = e.target;
+            const selectionStart = textarea.selectionStart;
+            const selectionEnd = textarea.selectionEnd;
+            const selectedText = template.substring(selectionStart, selectionEnd) || 'link';
+            const url = window.prompt('Enter the URL for the hyperlink:');
+            if (url) {
+              const before = template.substring(0, selectionStart);
+              const after = template.substring(selectionEnd);
+              // Insert HTML <a> tag
+              const link = `<a href=\"${url}\">${selectedText}</a>`;
+              const newValue = before + link + after;
+              setTemplate(newValue);
+              setTimeout(() => {
+                textarea.focus();
+                const pos = before.length + link.length;
+                textarea.selectionStart = textarea.selectionEnd = pos;
+              }, 0);
+            }
+          }
+        }}
       />
       
       <div ref={tableRef} onClick={() => setIsTableFocused(true)}>
